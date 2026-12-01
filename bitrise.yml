@@ -3,11 +3,12 @@ default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 
 app:
   envs:
-  # An example secret param, define it (A_SECRET_PARAM) in .bitrise.secrets.yml
-  - jira_password: $A_SECRET_PARAM
+  # Add these values as secrets in Bitrise.
+  - jira_base_url: $JIRA_BASE_URL
+  - jira_api_token: $JIRA_API_TOKEN
   # If you want to share this step into a StepLib
   - BITRISE_STEP_ID: gojira
-  - BITRISE_STEP_VERSION: "0.1.0"
+  - BITRISE_STEP_VERSION: "2.0.0"
   - BITRISE_STEP_GIT_CLONE_URL: https://github.com/EC-Mobile/bitrise-step-gojira.git
   - MY_STEPLIB_REPO_FORK_GIT_URL: $MY_STEPLIB_REPO_FORK_GIT_URL
 
@@ -18,8 +19,7 @@ workflows:
         inputs:
         - content: |
             #!/bin/bash
-            echo "Just an example 'secrets' print."
-            echo "The value of 'A_SECRET_PARAM' is: ${jira_password}"
+            echo "JIRA_API_TOKEN is configured: ${JIRA_API_TOKEN:+yes}"
     - change-workdir:
         title: Switch working dir to test / _tmp dir
         description: |-
@@ -40,7 +40,8 @@ workflows:
           file if you would not specify another value.
         run_if: true
         inputs:
-        - example_step_input: Example Step Input's value
+        - jira_base_url: $JIRA_BASE_URL
+        - jira_api_token: $JIRA_API_TOKEN
     - script:
         inputs:
         - content: |

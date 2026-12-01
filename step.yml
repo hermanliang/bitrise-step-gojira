@@ -63,20 +63,15 @@ toolkit:
 
 
 inputs:
-  - jira_baseurl: Jira address where you are hosting
+  - jira_base_url: Jira application base URL, including any context path such as /jira
     opts:
       title: "Jira Base URL"
-      summary: Jira Base URL
+      summary: Jira application base URL
       is_required: true
-  - jira_username: Jira Username
+  - jira_api_token: Jira Data Center personal access token
     opts:
-      title: "Jira Username"
-      summary: Put jira username to login
-      is_required: true
-  - jira_password: Jira Password
-    opts:
-      title: "Jira Password"
-      summary: Jira Password
+      title: "Jira API Token"
+      summary: Personal access token for Jira Data Center
       is_sensitive: true
       is_required: true
   - content: |-

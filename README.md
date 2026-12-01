@@ -5,36 +5,35 @@ This provides post CI job task to cleanup/organize jira tickets
 
 ## How to use this Step
 
-You must add JIRA information below to secure envs in bitrise secret tab.
+Add the following values as secrets in the Bitrise Secrets tab:
 
-- GOJIRA_BASEURL
-- GOJIRA_USERNAME
-- GOJIRA_PASSWORD
+- `JIRA_BASE_URL` (for example, `https://jira.example.com/jira`; include the Jira context path)
+- `JIRA_API_TOKEN` (a Jira Data Center personal access token)
 
-Gojira reads these values.
+Jira Data Center PAT authentication uses the `Authorization: Bearer <token>` header. Atlassian documents PAT support for Jira Core and Jira Software 8.14+, and Jira Service Management 4.15+.
+
+This step includes Linux and macOS amd64 Gojira packages under `gojira/dist/` and uses the matching local package at runtime.
 
 And add this step as following,
 
 ```yaml
-- git::https://github.com/EC-Mobile/bitrise-step-gojira.git@1.1.1:
+- git::https://github.com/hermanliang/bitrise-step-gojira@2.0.0:
   title: JIRA automation
   inputs:
-  - jira_baseurl: "$GOJIRA_BASEURL"
-  - jira_username: "$GOJIRA_USERNAME"
-  - jira_password: "$GOJIRA_PASSWORD"
+  - jira_base_url: "$JIRA_BASE_URL"
+  - jira_api_token: "$JIRA_API_TOKEN"
   - content: |-
     #!/usr/bin/env bash
 
-    # ./gojira transition --jql "jql" --action transition_id --comment "updated by bot"
-    # ./gojira assignee --jql "jql" --reporter
+    # gojira transition --jql "jql" --action transition_id --comment "updated by bot"
+    # gojira assignee --jql "jql" --reporter
 ```
 
 You can also input information on bitrise workflow console.
 
 ### gojira command locations
 
-- `${PWD}/gojira` (current directory)
+- `${PWD}/gojira` (created when that path is available)
 - `/usr/local/bin/gojira` (system wide)
 
-You can access gojira in both ways,
-`./gojira` or `gojira`.
+Use `gojira` from `PATH`. You can also use `./gojira` when the current-directory path was available.

@@ -21,20 +21,25 @@ envman add --key EXAMPLE_STEP_OUTPUT --value 'the value you want to share'
 #  with a 0 exit code `bitrise` will register your Step as "successful".
 # Any non zero exit code will be registered as "failed" by `bitrise`.
 
-GOJIRA_VERSION="0.2.5"
-
-export GOJIRA_BASEURL=${jira_baseurl}
-export GOJIRA_USERNAME=${jira_username}
-export GOJIRA_PASSWORD=${jira_password}
+# Do not trace credential assignments; xtrace would print the PAT in the build log.
+set +x
+export JIRA_BASE_URL="${jira_base_url}"
+export JIRA_API_TOKEN="${jira_api_token}"
 
 KERNEL_NAME=$(uname | awk '{print tolower($0)}')
 PACKAGE_DIRNAME=gojira-${KERNEL_NAME}-amd64
+STEP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PACKAGE_PATH="${STEP_DIR}/gojira/dist/${PACKAGE_DIRNAME}.zip"
+PACKAGE_TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "${PACKAGE_TMP_DIR}"' EXIT
 
-curl -LO https://github.com/junkpiano/gojira/releases/download/${GOJIRA_VERSION}/${PACKAGE_DIRNAME}.zip
-unzip -o ${PACKAGE_DIRNAME}.zip
+unzip -o "${PACKAGE_PATH}" -d "${PACKAGE_TMP_DIR}"
 
 # Install gojira to system
-cp ${PWD}/gojira /usr/local/bin/
+cp "${PACKAGE_TMP_DIR}/gojira" /usr/local/bin/gojira
+if [ ! -e "${PWD}/gojira" ]; then
+  cp "${PACKAGE_TMP_DIR}/gojira" "${PWD}/gojira"
+fi
 
 # Gojira localtion
 # - curretdir/gojira
