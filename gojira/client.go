@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 
@@ -64,9 +65,34 @@ func (c *Client) Search(jql string) (*[]jira.Issue, error) {
 	return &issues, nil
 }
 
+func (c *Client) SearchAll(jql string) ([]jira.Issue, error) {
+	var issues []jira.Issue
+	err := c.engine.Issue.SearchPages(jql, nil, func(issue jira.Issue) error {
+		issues = append(issues, issue)
+		return nil
+	})
+	return issues, err
+}
+
 func (c *Client) Issue(issueKey string) (*jira.Issue, error) {
 	issue, _, err := c.engine.Issue.Get(issueKey, nil)
 	return issue, err
+}
+
+func (c *Client) AddComment(issueKey, body string) error {
+	payload := struct {
+		Body string `json:"body"`
+	}{Body: body}
+	request, err := c.engine.NewRequest(http.MethodPost, fmt.Sprintf("rest/api/2/issue/%s/comment", issueKey), payload)
+	if err != nil {
+		return err
+	}
+	response, err := c.engine.Do(request, nil)
+	if err != nil {
+		return jira.NewJiraError(response, err)
+	}
+	_ = response.Body.Close()
+	return nil
 }
 
 func (c *Client) UpdateIssue(issueKey string, data map[string]interface{}) error {

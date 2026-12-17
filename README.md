@@ -27,9 +27,13 @@ And add this step as following,
 
     # gojira transition --jql "jql" --action transition_id --comment "updated by bot"
     # gojira assignee --jql "jql" --reporter
+    # gojira comment --issue PROJ-123 --comment "Build completed"
+    # gojira comment --jql "project = PROJ AND status = Open" --comment "Build completed"
 ```
 
 You can also input information on bitrise workflow console.
+
+`gojira comment` posts a comment without changing the issue status. Supply exactly one of `--issue` (`-i`) or `--jql` (`-j`), and the comment with `--comment` (`-c`). JQL results are fetched across all pages before posting. If posting fails, the command exits with an error and stops; comments already posted remain on their issues.
 
 ### gojira command locations
 

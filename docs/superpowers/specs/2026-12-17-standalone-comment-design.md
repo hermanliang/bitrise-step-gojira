@@ -6,7 +6,7 @@ Add a Gojira command that posts a comment without performing a transition. It su
 
 ## Approaches
 
-- **Chosen: `gojira comment`** calls the existing go-jira library's add-comment API. It exposes a simple command consistent with the existing CLI.
+- **Chosen: `gojira comment`** calls Jira's add-comment API through the existing go-jira client. It exposes a simple command consistent with the existing CLI. The request contains only the comment body because the library's `AddComment` method serializes unwanted empty fields ([upstream issue 694](https://github.com/andygrunwald/go-jira/issues/694)).
 - **Alternative: `gojira update --payload`** sends an issue update payload. It uses an existing command but requires callers to construct Jira-specific JSON for a common operation.
 
 ## Command behavior
